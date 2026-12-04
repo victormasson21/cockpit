@@ -1024,3 +1024,8 @@ on toggle), and `--term` and the diff colours are tokens that Day overrides. Day
 (Start, Notepad/Diff tabs, primary buttons, focus), and the new `--accent-soft` role (light terracotta) fills pane
 headers and the Run/Add buttons; Night maps `--accent-soft` to its old surface colours, so it looks unchanged. Theme-agnostic tokens
 (fonts, radii, terminal and diff colours, panel mixes) moved from `deepSlate.css` to `tokens.css` first.
+
+✅ **Linear ticket opener (2026-12-04).** A `Linear` pill in the header, right of the countdown and styled like it
+(`src/views/HeaderLinear.tsx`). Click turns it into a text input plus `Go`; Enter or `Go` opens
+`https://linear.app/elder/issue/<id>` (`linearTicketUrl`, pure and tested) in the default browser. Escape, blur or
+an empty submit closes it without opening anything.
