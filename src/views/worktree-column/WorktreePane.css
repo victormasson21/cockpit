@@ -53,6 +53,7 @@
 .wt-ico--chrome { -webkit-mask-image: url("../../assets/icons/chrome.png"); mask-image: url("../../assets/icons/chrome.png"); }
 .wt-ico--branch { -webkit-mask-image: url("../../assets/icons/branch.png"); mask-image: url("../../assets/icons/branch.png"); }
 .wt-ico--claude { -webkit-mask-image: url("../../assets/icons/claude-code.png"); mask-image: url("../../assets/icons/claude-code.png"); }
+.wt-ico--linear { -webkit-mask-image: url("../../assets/icons/linear.png"); mask-image: url("../../assets/icons/linear.png"); }
 .wt-ico--terminal { -webkit-mask-image: url("../../assets/icons/terminal.png"); mask-image: url("../../assets/icons/terminal.png"); }
 /* SVG-icon size (1em) + position deltas on top of the shared .icon-btn baseline.
    Slim padding on both axes keeps the header narrow and leaves room for the title. */

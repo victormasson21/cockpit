@@ -1,0 +1,9 @@
+/* HeaderLinear.css — the header's Linear pill: same box and colours as the countdown (.header-timer). */
+.header-linear { display: inline-flex; align-items: center; gap: 6px; height: var(--header-ctl-h); padding: 0 10px; border: 1px solid var(--bdr); border-radius: var(--r-sm); background: var(--bg-3); color: var(--tx-hi); font-size: var(--fs-md); font-weight: 600; white-space: nowrap; }
+.header-linear .wt-ico { background: currentColor; }
+/* open state: the Go button sits tight against the right edge, like the countdown's icon buttons */
+div.header-linear { padding-right: 6px; }
+/* three-part selector on purpose: it has to out-specify the global input baseline in tokens.css */
+.app__actions .header-linear input.header-linear__input { width: 9ch; padding: 0; border: none; background: none; font-family: var(--mono); font-size: var(--fs-md); font-weight: 600; color: var(--tx-hi); }
+.header-linear__go { height: 22px; padding: 0 6px; background: none; border: none; border-radius: var(--r-sm); color: var(--tx-2); font-weight: 600; }
+.header-linear__go:hover { color: var(--tx-hi); }

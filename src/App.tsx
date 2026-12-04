@@ -18,6 +18,7 @@ import { SettingsModal } from "./views/SettingsModal";
 import { GearIcon } from "./views/icons";
 import { ThemeToggle } from "./views/ThemeToggle";
 import { Logo } from "./views/Logo";
+import { HeaderLinear } from "./views/HeaderLinear";
 import { HeaderTimer } from "./tiles/timer/HeaderTimer";
 import { useTimer } from "./tiles/timer/timerStore";
 import "./App.css";
@@ -179,6 +180,7 @@ function App() {
         </nav>
         <div className="app__actions">
           <HeaderTimer />
+          <HeaderLinear />
           <button className="app__terminal" onClick={() => placeNewEntity(addScratch(), view)}>
             <span className="wt-ico wt-ico--terminal" aria-hidden />Terminal
           </button>
