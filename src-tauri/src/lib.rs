@@ -14,7 +14,13 @@ mod shell_env;
 mod slack;
 mod worktree;
 
-use tauri::Manager;
+use tauri::{Manager, WindowEvent};
+use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
+
+const CLOSE_CONFIRM_TITLE: &str = "Close canopy?";
+const CLOSE_CONFIRM_MESSAGE: &str = "Running terminals will stop.";
+const CLOSE_CONFIRM_ACCEPT: &str = "Close";
+const CLOSE_CONFIRM_CANCEL: &str = "Cancel";
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -26,6 +32,30 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .manage(pty::PtyManager::default())
         .manage(slack::SlackManager::default())
+        // Closing the only window exits the app and kills every PTY, so ask first (Cmd+W, red button).
+        // Confirm with destroy(), not close(): close() would fire CloseRequested again and re-prompt.
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                api.prevent_close();
+                let closing = window.clone();
+                window
+                    .dialog()
+                    .message(CLOSE_CONFIRM_MESSAGE)
+                    .title(CLOSE_CONFIRM_TITLE)
+                    .buttons(MessageDialogButtons::OkCancelCustom(
+                        CLOSE_CONFIRM_ACCEPT.into(),
+                        CLOSE_CONFIRM_CANCEL.into(),
+                    ))
+                    .parent(window)
+                    .show(move |confirmed| {
+                        if confirmed {
+                            if let Err(e) = closing.destroy() {
+                                eprintln!("failed to close window: {e}");
+                            }
+                        }
+                    });
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             commands::load_settings,
             commands::save_settings,

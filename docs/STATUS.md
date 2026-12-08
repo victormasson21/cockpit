@@ -1029,3 +1029,7 @@ headers and the Run/Add buttons; Night maps `--accent-soft` to its old surface c
 (`src/views/HeaderLinear.tsx`). Click turns it into a text input plus `Go`; Enter or `Go` opens
 `https://linear.app/elder/issue/<id>` (`linearTicketUrl`, pure and tested) in the default browser. Escape, blur or
 an empty submit closes it without opening anything.
+
+✅ **Close confirmation (2026-12-08).** Cmd+W and the red button now ask "Close canopy? Running terminals will
+stop." before closing. `lib.rs` intercepts `CloseRequested`, blocks it, and shows a native Close / Cancel dialog
+(`tauri-plugin-dialog`); Close calls `destroy()`, because `close()` would fire the event again. Cmd+Q is not covered.
