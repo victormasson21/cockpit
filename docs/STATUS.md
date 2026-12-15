@@ -1033,3 +1033,10 @@ an empty submit closes it without opening anything.
 ✅ **Close confirmation (2026-12-08).** Cmd+W and the red button now ask "Close canopy? Running terminals will
 stop." before closing. `lib.rs` intercepts `CloseRequested`, blocks it, and shows a native Close / Cancel dialog
 (`tauri-plugin-dialog`); Close calls `destroy()`, because `close()` would fire the event again. Cmd+Q is not covered.
+
+✅ **Keyboard shortcuts batch (2026-12-15).** Quit asks first: the app menu is now built in `src-tauri/src/menu.rs`
+(Tauri's default minus Close Window, with a plain Quit item, because the predefined Quit cannot be intercepted) and
+`confirm_exit` in `lib.rs` serves both Quit and the red button. `Ctrl+Tab` / `Ctrl+Shift+Tab` focus the next / previous
+panel's terminal and loop (`src/worktrees/paneFocus.ts`: Claude pane when open, else the first open pane). `Cmd+T`
+adds a focused scratch terminal panel and never evicts. `Cmd+W` adds a panel with its picker open; every `Dropdown`
+now takes arrow keys and Enter. `Cmd+L` opens the Linear input. Dock-menu Quit still skips the confirmation.

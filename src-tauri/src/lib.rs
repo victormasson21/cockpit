@@ -6,6 +6,7 @@ mod editor;
 mod git;
 mod github;
 mod keychain;
+mod menu;
 mod notepad;
 mod pr_reviews;
 mod pty;
@@ -14,13 +15,35 @@ mod shell_env;
 mod slack;
 mod worktree;
 
-use tauri::{Manager, WindowEvent};
+use tauri::{AppHandle, Manager, WindowEvent};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
 
+const MAIN_WINDOW: &str = "main";
+const EXIT_CONFIRM_MESSAGE: &str = "Running terminals will stop.";
+const EXIT_CONFIRM_CANCEL: &str = "Cancel";
 const CLOSE_CONFIRM_TITLE: &str = "Close canopy?";
-const CLOSE_CONFIRM_MESSAGE: &str = "Running terminals will stop.";
 const CLOSE_CONFIRM_ACCEPT: &str = "Close";
-const CLOSE_CONFIRM_CANCEL: &str = "Cancel";
+const QUIT_CONFIRM_TITLE: &str = "Quit canopy?";
+const QUIT_CONFIRM_ACCEPT: &str = "Quit";
+
+// Closing the only window and quitting both exit the app and kill every PTY, so both ask first.
+// `on_accept` runs only when the user confirms.
+fn confirm_exit(handle: &AppHandle, title: &str, accept: &str, on_accept: impl FnOnce() + Send + 'static) {
+    let dialog = handle
+        .dialog()
+        .message(EXIT_CONFIRM_MESSAGE)
+        .title(title)
+        .buttons(MessageDialogButtons::OkCancelCustom(accept.into(), EXIT_CONFIRM_CANCEL.into()));
+    let dialog = match handle.get_webview_window(MAIN_WINDOW) {
+        Some(window) => dialog.parent(&window),
+        None => dialog,
+    };
+    dialog.show(move |confirmed| {
+        if confirmed {
+            on_accept();
+        }
+    });
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -32,28 +55,24 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .manage(pty::PtyManager::default())
         .manage(slack::SlackManager::default())
-        // Closing the only window exits the app and kills every PTY, so ask first (Cmd+W, red button).
-        // Confirm with destroy(), not close(): close() would fire CloseRequested again and re-prompt.
+        .menu(menu::build)
+        .on_menu_event(|handle, event| {
+            if event.id() == menu::QUIT_ID {
+                let quitting = handle.clone();
+                confirm_exit(handle, QUIT_CONFIRM_TITLE, QUIT_CONFIRM_ACCEPT, move || quitting.exit(0));
+            }
+        })
+        // The red button. Confirm with destroy(), not close(): close() would fire CloseRequested
+        // again and re-prompt.
         .on_window_event(|window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();
                 let closing = window.clone();
-                window
-                    .dialog()
-                    .message(CLOSE_CONFIRM_MESSAGE)
-                    .title(CLOSE_CONFIRM_TITLE)
-                    .buttons(MessageDialogButtons::OkCancelCustom(
-                        CLOSE_CONFIRM_ACCEPT.into(),
-                        CLOSE_CONFIRM_CANCEL.into(),
-                    ))
-                    .parent(window)
-                    .show(move |confirmed| {
-                        if confirmed {
-                            if let Err(e) = closing.destroy() {
-                                eprintln!("failed to close window: {e}");
-                            }
-                        }
-                    });
+                confirm_exit(window.app_handle(), CLOSE_CONFIRM_TITLE, CLOSE_CONFIRM_ACCEPT, move || {
+                    if let Err(e) = closing.destroy() {
+                        eprintln!("failed to close window: {e}");
+                    }
+                });
             }
         })
         .invoke_handler(tauri::generate_handler![

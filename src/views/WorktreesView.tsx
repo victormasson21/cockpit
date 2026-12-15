@@ -12,6 +12,7 @@ export function WorktreesView() {
   const removeSlot = useSettings((s) => s.removeSlot);
   const addEmptySlot = useSettings((s) => s.addEmptySlot);
   const swapSlots = useSettings((s) => s.swapSlots);
+  const pickerSlotKey = useSettings((s) => s.pickerSlotKey);
   // Columns live in their own flex group so the `+` rail (a fixed 40px sibling) never skews the
   // single-column centering.
   return (
@@ -23,6 +24,7 @@ export function WorktreesView() {
             value={slot.id}
             onSelect={(id) => setSlot(slot.key, id)}
             onClose={() => removeSlot(slot.key)}
+            openPicker={slot.key === pickerSlotKey}
           />
         ))}
         {/* Swap button per boundary where BOTH flanking tiles are assigned — sits on the divider (columns

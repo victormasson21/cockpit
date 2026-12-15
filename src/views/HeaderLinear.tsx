@@ -4,8 +4,8 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { linearTicketUrl } from "./linearTicket";
 import "./HeaderLinear.css";
 
-export function HeaderLinear() {
-  const [editing, setEditing] = useState(false);
+// `editing` is owned by App so its Cmd+L shortcut can open the input; the input focuses itself as it mounts.
+export function HeaderLinear({ editing, setEditing }: { editing: boolean; setEditing: (editing: boolean) => void }) {
   const [draft, setDraft] = useState("");
   const close = () => { setEditing(false); setDraft(""); };
   // Enter / Go: open the ticket, then collapse. A blank draft just collapses, like the inline title editors.

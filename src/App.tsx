@@ -5,6 +5,9 @@ import { getCurrentWebview } from "@tauri-apps/api/webview";
 import type { UnlistenFn } from "@tauri-apps/api/event";
 import { dropCommand } from "./worktrees/drop";
 import { writePty } from "./worktrees/ptyPane";
+import { focusNextPanel, focusPane } from "./worktrees/paneFocus";
+import { makePtyId } from "./worktrees/ptyId";
+import { hasFreeSlot } from "./views/slots";
 import { loadSettings } from "./settings/api";
 import { versionLabel } from "./version";
 import { slackInit } from "./tiles/slack/api";
@@ -45,7 +48,8 @@ function App() {
   const zoomIn = useSettings((s) => s.zoomIn);
   const zoomOut = useSettings((s) => s.zoomOut);
   const resetZoom = useSettings((s) => s.resetZoom);
-  const addEmptySlot = useSettings((s) => s.addEmptySlot);
+  const addPickerSlot = useSettings((s) => s.addPickerSlot);
+  const requestPaneFocus = useSettings((s) => s.requestPaneFocus);
   const addScratch = useSettings((s) => s.addScratch);
   const placeNewEntity = useSettings((s) => s.placeNewEntity);
   const setDefaultView = useSettings((s) => s.setDefaultView);
@@ -58,6 +62,7 @@ function App() {
   const changeView = (v: View) => { setView(v); setDefaultView(v); };
   const [creating, setCreating] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [linearOpen, setLinearOpen] = useState(false);
   // App version for the header tag; import.meta.env.DEV distinguishes local dev from a packaged build.
   const [version, setVersion] = useState<string | null>(null);
   useEffect(() => {
@@ -95,15 +100,30 @@ function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, [zoomIn, zoomOut, resetZoom]);
 
-  // Cmd/Ctrl+N: open the New modal; Cmd/Ctrl+T: add a panel (the Worktrees `+` rail); Cmd/Ctrl+1..2: switch view.
+  // Cmd+T: a scratch terminal in a free panel, focused so typing can start at once. Never evicts a
+  // shown panel (unlike the header's Terminal button): with every slot taken it does nothing.
+  const addTerminalPanel = () => {
+    if (!hasFreeSlot(useSettings.getState().slots)) return;
+    const id = addScratch();
+    placeNewEntity(id, "worktrees");
+    requestPaneFocus(makePtyId(id, "shell"));
+  };
+
+  // Cmd/Ctrl+N: open the New modal; Cmd/Ctrl+T: add a terminal panel; Cmd+W: add a panel with its picker
+  // open; Cmd+L: open the Linear input; Cmd/Ctrl+1..2: switch view. T and W belong to the Worktrees view,
+  // the only one with panels. W and L are Cmd-only: Ctrl+W and Ctrl+L are the shell's delete-word and clear.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey)) return;
-      if (e.key.toLowerCase() === "n") { e.preventDefault(); setCreating(true); }
-      else if (e.key.toLowerCase() === "t") {
-        // Mirror the `+` rail exactly: only the Worktrees view has it, and addEmptySlot no-ops at the cap.
-        if (view === "worktrees") { e.preventDefault(); addEmptySlot(); }
+      const key = e.key.toLowerCase();
+      if (key === "n") { e.preventDefault(); setCreating(true); }
+      else if (key === "t") {
+        if (view === "worktrees") { e.preventDefault(); addTerminalPanel(); }
       }
+      else if (e.metaKey && key === "w") {
+        if (view === "worktrees") { e.preventDefault(); addPickerSlot(); }
+      }
+      else if (e.metaKey && key === "l") { e.preventDefault(); setLinearOpen(true); }
       else {
         const v = VIEWS[Number(e.key) - 1];
         if (v) { e.preventDefault(); changeView(v.id); }
@@ -111,7 +131,20 @@ function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [view, addEmptySlot, changeView]);
+  }, [view, addTerminalPanel, addPickerSlot, changeView]);
+
+  // Ctrl+Tab / Ctrl+Shift+Tab: focus the next / previous panel's terminal. Capture phase, and the event
+  // stops here: xterm handles keydown on its own textarea and would also type the Tab into the shell.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Tab" || !e.ctrlKey || e.metaKey || e.altKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+      focusNextPanel(e.shiftKey ? -1 : 1);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, []);
 
   // Native file drop → type the dropped paths into the terminal pane under the cursor (Claude Code's
   // documented drag-and-drop). Window-level because Tauri's drag-drop is a window event, not a DOM
@@ -131,9 +164,7 @@ function App() {
         // Move keyboard focus into the pane we just wrote to: the user's next keystroke is usually
         // the Enter that sends the screenshot, and it must land here rather than in whichever pane
         // happened to be focused before the drag started.
-        document
-          .querySelector<HTMLTextAreaElement>(`[data-pty-id="${cmd.ptyId}"] .xterm-helper-textarea`)
-          ?.focus();
+        focusPane(cmd.ptyId);
       })
       // The listener resolves async: if the effect tore down first, unlisten immediately.
       .then((u) => { if (disposed) u(); else unlisten = u; })
@@ -180,7 +211,7 @@ function App() {
         </nav>
         <div className="app__actions">
           <HeaderTimer />
-          <HeaderLinear />
+          <HeaderLinear editing={linearOpen} setEditing={setLinearOpen} />
           <button className="app__terminal" onClick={() => placeNewEntity(addScratch(), view)}>
             <span className="wt-ico wt-ico--terminal" aria-hidden />Terminal
           </button>

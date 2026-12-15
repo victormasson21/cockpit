@@ -161,6 +161,8 @@ export function useTerminal({ worktreeId, role, cwd, autostartCmd, onEnsured, ru
         onEnsuredRef.current?.(); // autostart consumed (or PTY already alive) — callers clear one-shot flags here
         const scrollback = await pane.attach();
         if (disposed) return;
+        // After the disposed guard on purpose: StrictMode's throwaway first mount must not spend the request.
+        if (useSettings.getState().takePaneFocus(ptyId)) term.focus();
         term.write(scrollback);
         bellLive = true; // replay done — bells from here on are live and meaningful.
         unlisten = await pane.onOutput((bytes) => term.write(bytes));

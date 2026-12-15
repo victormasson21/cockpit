@@ -1,5 +1,5 @@
 // SlotColumn.tsx — one Worktrees-view column: picker + gear menu over a slot's entity body (a worktree or a scratch terminal).
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useSettings } from "../../settings/store";
 import { makePtyId } from "../../worktrees/ptyId";
 import { resolveSlotEntity } from "../slots";
@@ -31,7 +31,12 @@ const ACTIVITY_ICON: Record<Activity, ReactNode> = {
   paused: <span className="wt-col__act--dim"><PauseIcon /></span>,
 };
 
-export function SlotColumn({ value, onSelect, onClose }: { value: string | null; onSelect: (id: string | null) => void; onClose: () => void }) {
+export function SlotColumn({ value, onSelect, onClose, openPicker }: {
+  value: string | null;
+  onSelect: (id: string | null) => void;
+  onClose: () => void;
+  openPicker: boolean; // mount with the picker open (the column Cmd+W just added)
+}) {
   // One selector per field, deliberately: this column owns the terminals, so a bare useSettings() would
   // remount nothing but re-render the whole subtree on every unrelated store write.
   const worktrees = useSettings((s) => s.cockpit.worktrees);
@@ -49,6 +54,12 @@ export function SlotColumn({ value, onSelect, onClose }: { value: string | null;
   // Delete/Wipe open a confirmation dialog (worktree only); state is local to each column instance.
   const [confirm, setConfirm] = useState<"delete" | "wipe" | null>(null);
   const [relocating, setRelocating] = useState(false);
+  // The open-picker request is one-shot: the Dropdown reads it as it mounts, then it is dropped so a
+  // later remount of this column (a view switch) does not reopen the picker.
+  const clearPickerSlot = useSettings((s) => s.clearPickerSlot);
+  useEffect(() => {
+    if (openPicker) clearPickerSlot();
+  }, [openPicker, clearPickerSlot]);
 
   // Close removes the whole column (the Worktrees view reflows). Menu-driven removals funnel through here.
   const close = () => { setMenuOpen(false); onClose(); };
@@ -133,7 +144,7 @@ export function SlotColumn({ value, onSelect, onClose }: { value: string | null;
       <Dropdown
         value={activeId} onChange={(v) => onSelect(v || null)} groups={pickerGroups}
         placeholder="Select…" variant="heading" onRename={onRename} editValue={editValue}
-        onOpen={refreshActivity}
+        onOpen={refreshActivity} openOnMount={openPicker}
       />
     </>
   );

@@ -62,7 +62,9 @@
   padding: 8px 14px; font-size: var(--fs-lg); color: var(--tx); line-height: 1.2; cursor: pointer;
   white-space: nowrap;
 }
-.dd button.dd__opt:hover:not(:disabled) { background: var(--hover); background-image: none; }
+/* keyboard focus is the list's cursor (arrow keys), so it wears the hover pill instead of an outline */
+.dd button.dd__opt:hover:not(:disabled),
+.dd button.dd__opt:focus-visible { background: var(--hover); background-image: none; outline: none; }
 .dd button.dd__opt:disabled { color: var(--tx-3); cursor: default; }
 .dd__opt--selected { color: var(--tx-hi); }
 .dd__opt-label { overflow: hidden; text-overflow: ellipsis; }

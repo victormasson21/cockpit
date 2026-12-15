@@ -17,6 +17,15 @@ export interface WorkspaceSlice {
   slots: Slots;
   slotSeq: number; // monotonic; mints stable per-column keys (session-only)
   addEmptySlot: () => void;
+  // Session-only: the column whose picker opens as it mounts (Cmd+W). The column clears it on mount.
+  pickerSlotKey: string | null;
+  addPickerSlot: () => void;
+  clearPickerSlot: () => void;
+  // Session-only: the pane to focus once its terminal has spawned (Cmd+T). A request, not a direct
+  // focus call, because the new pane mounts later — a scratch shell first resolves its cwd.
+  paneFocusRequest: string | null;
+  requestPaneFocus: (ptyId: string) => void;
+  takePaneFocus: (ptyId: string) => boolean;
   setSlot: (key: string, id: string | null) => void;
   removeSlot: (key: string) => void;
   swapSlots: (keyA: string, keyB: string) => void;
@@ -101,6 +110,8 @@ export const createWorkspaceSlice: SettingsSlice<WorkspaceSlice> = (set, get) =>
   return {
     slots: [],
     slotSeq: 0,
+    pickerSlotKey: null,
+    paneFocusRequest: null,
     scratchTerminals: [],
     scratchSeq: 0,
     pendingWorktrees: [],
@@ -116,6 +127,21 @@ export const createWorkspaceSlice: SettingsSlice<WorkspaceSlice> = (set, get) =>
     setSlot: (key, id) => setSession((st) => ({ slots: setSlotId(st.slots, key, id) })),
     // The `+` rail: append one empty column (no-op at the 3-column cap). withMint advances slotSeq.
     addEmptySlot: () => setSession((st) => withMint(st, (m) => addEmptySlotFn(st.slots, m))),
+    // Cmd+W: the same empty column, flagged so its picker opens. At the cap nothing is added, so nothing is flagged.
+    addPickerSlot: () => {
+      const before = get().slots.length;
+      get().addEmptySlot();
+      const { slots } = get();
+      if (slots.length > before) set({ pickerSlotKey: slots[slots.length - 1].key });
+    },
+    clearPickerSlot: () => set({ pickerSlotKey: null }),
+    requestPaneFocus: (ptyId) => set({ paneFocusRequest: ptyId }),
+    // One-shot: true for the requested pane only, and the request is spent by asking.
+    takePaneFocus: (ptyId) => {
+      if (get().paneFocusRequest !== ptyId) return false;
+      set({ paneFocusRequest: null });
+      return true;
+    },
     // Close/Pause/teardown remove a column entirely; the layout reflows. No mint → slotSeq unchanged.
     removeSlot: (key) => setSession((st) => ({ slots: removeSlotFn(st.slots, key) })),
     // Swap two adjacent columns' positions (the on-divider swap button). Keys move with their slots, so

@@ -5,7 +5,9 @@ import { selectedLabel, selectedSuffix, sanitizeTitle, type DropdownGroup } from
 import { ChevronIcon, TickIcon } from "./icons";
 import "./Dropdown.css";
 
-export function Dropdown({ value, onChange, groups, placeholder, variant, onRename, editValue, onOpen }: {
+const ENABLED_OPTION = ".dd__opt:not(:disabled)";
+
+export function Dropdown({ value, onChange, groups, placeholder, variant, onRename, editValue, onOpen, openOnMount }: {
   value: string | null;
   onChange: (value: string) => void;
   groups: DropdownGroup[];
@@ -14,13 +16,29 @@ export function Dropdown({ value, onChange, groups, placeholder, variant, onRena
   onRename?: (value: string) => void; // present → the label is click-to-edit; the chevron alone opens the popover
   editValue?: string;                 // raw value to seed the edit input (the entity name/title, not the composed label)
   onOpen?: () => void;                // fired as the popover opens — for row data that only has to be true while it's on screen
+  openOnMount?: boolean;              // start with the popover open (a column added from the keyboard)
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(openOnMount ?? false);
   const [editing, setEditing] = useState(false);
   // Single toggle so every opener notifies the host; opening is when row data gets refreshed.
   // The notify sits outside the updater — StrictMode invokes updaters twice, which would double-fire it.
   const toggle = () => { if (!open) onOpen?.(); setOpen((o) => !o); };
   const rootRef = useRef<HTMLDivElement>(null);
+  const popRef = useRef<HTMLDivElement>(null);
+  const enabledOptions = () => Array.from(popRef.current?.querySelectorAll<HTMLButtonElement>(ENABLED_OPTION) ?? []);
+
+  // A popover that starts open never went through toggle, so the host is told here instead.
+  useEffect(() => {
+    if (openOnMount) onOpen?.();
+  }, []);
+
+  // Opening moves keyboard focus into the list (the selected row, else the first), so the arrow keys
+  // and Enter work straight away. Focus is the cursor: no separate "active row" state to keep in step.
+  useEffect(() => {
+    if (!open) return;
+    const options = enabledOptions();
+    (options.find((o) => o.classList.contains("dd__opt--selected")) ?? options[0])?.focus();
+  }, [open]);
 
   // Close on outside click — listener only lives while open.
   useEffect(() => {
@@ -33,8 +51,17 @@ export function Dropdown({ value, onChange, groups, placeholder, variant, onRena
   }, [open]);
 
   // Escape closes the popover; stopPropagation keeps a host modal's own Escape handler from also firing.
+  // The arrows walk the enabled rows and wrap; Enter needs no code, it clicks the focused row.
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (open && e.key === "Escape") { e.stopPropagation(); setOpen(false); }
+    if (!open) return;
+    if (e.key === "Escape") { e.stopPropagation(); setOpen(false); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const options = enabledOptions();
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      const current = options.findIndex((o) => o === document.activeElement);
+      options[(current + step + options.length) % options.length]?.focus();
+    }
   };
 
   // Commit an inline rename: blank input is a no-op revert (no clear mechanism); always exit edit mode.
@@ -83,7 +110,7 @@ export function Dropdown({ value, onChange, groups, placeholder, variant, onRena
         </button>
       )}
       {open && (
-        <div className="dd__pop" role="listbox">
+        <div className="dd__pop" role="listbox" ref={popRef}>
           {groups.map((g, i) => (
             <div key={g.label ?? i}>
               {g.label && <div className="dd__group">{g.label}</div>}

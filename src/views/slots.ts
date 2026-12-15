@@ -55,6 +55,11 @@ export function fillEntity(slots: Slots, id: string, mintKey: () => string): Slo
   return slots;
 }
 
+// hasFreeSlot: true when fillEntity would show a new entity — an empty slot to fill, or room to append.
+export function hasFreeSlot(slots: Slots): boolean {
+  return slots.length < SLOT_COUNT || slots.some((s) => s.id === null);
+}
+
 // clearEntity: an entity was deleted — splice out every column referencing it (layout reflows).
 export function clearEntity(slots: Slots, id: string): Slots {
   return slots.filter((s) => s.id !== id);

@@ -1,7 +1,7 @@
 // slots.test.ts — pure keyed-slot reducer behavior for the responsive Worktrees view.
 import { describe, it, expect } from "vitest";
 import {
-  SLOT_COUNT, initSlots, addEmptySlot, setSlotId, removeSlot,
+  SLOT_COUNT, initSlots, addEmptySlot, hasFreeSlot, setSlotId, removeSlot,
   placeEntity, fillEntity, clearEntity, swapSlotId, swapSlots, resolveSlotEntity,
   type Slots, type ScratchTerminal, type PendingWorktree,
 } from "./slots";
@@ -35,6 +35,12 @@ describe("slots", () => {
     expect(s1).toEqual([{ key: "k1", id: null }]);
     const full: Slots = [{ key: "a", id: "1" }, { key: "b", id: "2" }, { key: "c", id: "3" }];
     expect(addEmptySlot(full, mk)).toBe(full); // referential no-op at cap 3
+  });
+  it("hasFreeSlot is true below the cap or with an empty slot, false when every slot is taken", () => {
+    expect(hasFreeSlot([])).toBe(true);
+    expect(hasFreeSlot([{ key: "a", id: "1" }, { key: "b", id: "2" }])).toBe(true);
+    expect(hasFreeSlot([{ key: "a", id: "1" }, { key: "b", id: null }, { key: "c", id: "3" }])).toBe(true);
+    expect(hasFreeSlot([{ key: "a", id: "1" }, { key: "b", id: "2" }, { key: "c", id: "3" }])).toBe(false);
   });
   it("setSlotId assigns and clears one column by key", () => {
     const s: Slots = [{ key: "a", id: null }, { key: "b", id: "2" }];

@@ -31,7 +31,7 @@ export function resetStore(patch: Partial<SettingsState> = {}) {
     cockpit: structuredClone(baseCockpit),
     layout: { ...baseLayout },
     loaded: true,
-    slots: [], slotSeq: 0,
+    slots: [], slotSeq: 0, pickerSlotKey: null, paneFocusRequest: null,
     scratchTerminals: [], scratchSeq: 0,
     pendingWorktrees: [], pendingSeq: 0,
     worktreeError: null,

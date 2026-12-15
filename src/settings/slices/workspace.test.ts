@@ -29,6 +29,28 @@ describe("column slots", () => {
     expect(useSettings.getState().slots).toHaveLength(3);
   });
 
+  it("addPickerSlot appends an empty column and flags it; clearPickerSlot drops the flag", () => {
+    useSettings.getState().addPickerSlot();
+    expect(slotIds()).toEqual([null]);
+    expect(useSettings.getState().pickerSlotKey).toBe(useSettings.getState().slots[0].key);
+    useSettings.getState().clearPickerSlot();
+    expect(useSettings.getState().pickerSlotKey).toBeNull();
+  });
+
+  it("addPickerSlot flags nothing at the 3-column cap", () => {
+    resetStore({ slots: [{ key: "k1", id: "a" }, { key: "k2", id: "b" }, { key: "k3", id: "c" }], slotSeq: 3 });
+    useSettings.getState().addPickerSlot();
+    expect(useSettings.getState().slots).toHaveLength(3);
+    expect(useSettings.getState().pickerSlotKey).toBeNull();
+  });
+
+  it("takePaneFocus answers yes once, and only to the requested pane", () => {
+    useSettings.getState().requestPaneFocus("scratch-1:shell");
+    expect(useSettings.getState().takePaneFocus("wt-1:claude")).toBe(false);
+    expect(useSettings.getState().takePaneFocus("scratch-1:shell")).toBe(true);
+    expect(useSettings.getState().takePaneFocus("scratch-1:shell")).toBe(false);
+  });
+
   it("removeSlot splices a column out and reflows", () => {
     resetStore({ slots: [{ key: "k1", id: "a" }, { key: "k2", id: "b" }], slotSeq: 2 });
     useSettings.getState().removeSlot("k1");
