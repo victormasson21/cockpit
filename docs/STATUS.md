@@ -1040,3 +1040,8 @@ stop." before closing. `lib.rs` intercepts `CloseRequested`, blocks it, and show
 panel's terminal and loop (`src/worktrees/paneFocus.ts`: Claude pane when open, else the first open pane). `Cmd+T`
 adds a focused scratch terminal panel and never evicts. `Cmd+W` adds a panel with its picker open; every `Dropdown`
 now takes arrow keys and Enter. `Cmd+L` opens the Linear input. Dock-menu Quit still skips the confirmation.
+
+✅ **Resume every worktree's chat after a restart (2026-12-15).** `init` now flags every worktree at launch, not only
+the ones the saved arrangement shows, so the first Claude spawn of any worktree runs `claude --continue || claude`. This
+closes two gaps: a worktree paused before the quit, and one whose column was closed while Claude ran, both came back
+to a blank chat. Pause then reopen in the same session already resumed.

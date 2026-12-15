@@ -35,6 +35,9 @@ export const useSettings = create<SettingsState>((...a) => {
       const base = {
         cockpit: s.cockpit, layout: s.layout, loaded: true,
         fontScale: clampZoom(s.cockpit.preferences.fontScale ?? 1),
+        // Every worktree that exists at launch resumes its last conversation on its first claude spawn,
+        // shown or not: one that was paused or closed before the quit must not come back to a blank chat.
+        restoredWorktrees: Object.fromEntries(s.cockpit.worktrees.map((w) => [w.id, true as const])),
       };
       let seq = st.slotSeq;
       const mint = () => { seq += 1; return `slot-${seq}`; };
@@ -49,7 +52,6 @@ export const useSettings = create<SettingsState>((...a) => {
         scratchTerminals: r.scratchTerminals,
         scratchSeq: r.scratchSeq,
         worktreePanes: r.worktreePanes,
-        restoredWorktrees: r.restoredWorktrees,
       };
     }),
   };

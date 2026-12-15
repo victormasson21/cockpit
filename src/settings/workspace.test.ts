@@ -100,17 +100,4 @@ describe("restoreWorkspace", () => {
     const r = restoreWorkspace({ ...ws, panes: { "wt-1": legacy } }, [wt("wt-1")], minter());
     expect(r.worktreePanes["wt-1"]).toEqual({ ...legacy, titles: {} });
   });
-
-  it("marks every restored worktree — slot ids and pane keys", () => {
-    const r = restoreWorkspace(
-      { ...ws, slots: ["wt-1"], panes: { "wt-2": paneSet } },
-      [wt("wt-1"), wt("wt-2"), wt("wt-3")], minter(),
-    );
-    expect(r.restoredWorktrees).toEqual({ "wt-1": true, "wt-2": true });
-  });
-
-  it("never marks a scratch id (only worktrees have a claude pane)", () => {
-    const r = restoreWorkspace(ws, [wt("wt-1")], minter());
-    expect(r.restoredWorktrees).toEqual({ "wt-1": true });
-  });
 });

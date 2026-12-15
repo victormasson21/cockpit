@@ -51,8 +51,8 @@ export interface WorkspaceSlice {
   // Session-only "send the deduce prompt on the claude pane's first spawn" flags, by worktree id.
   initialPromptPending: Record<string, true>;
   clearInitialPrompt: (id: string) => void;
-  // Session-only "this worktree's conversation should come back" flags, by worktree id: set for the previous
-  // session's worktrees on launch and by Pause. Read by the claude pane to resume the conversation; cleared on
+  // Session-only "this worktree's conversation should come back" flags, by worktree id: set for every
+  // worktree on launch and by Pause. Read by the claude pane to resume the conversation; cleared on
   // its first spawn. Not persisted.
   restoredWorktrees: Record<string, true>;
   markRestored: (id: string) => void;

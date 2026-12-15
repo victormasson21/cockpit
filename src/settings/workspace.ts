@@ -43,12 +43,8 @@ function highestScratchN(scratch: ScratchTerminal[]): number {
 
 // The persisted block → session state. An id that no longer resolves becomes an empty column (the column
 // count is what the user left, and an empty slot already renders a picker); pane sets for vanished
-// worktrees are dropped; every restored worktree is flagged so its claude pane resumes exactly once.
-export function restoreWorkspace(
-  ws: WorkspaceState,
-  worktrees: Worktree[],
-  mintKey: () => string,
-): WorkspaceSession & { restoredWorktrees: Record<string, true> } {
+// worktrees are dropped.
+export function restoreWorkspace(ws: WorkspaceState, worktrees: Worktree[], mintKey: () => string): WorkspaceSession {
   const scratchTerminals = ws.scratch ?? [];
   const scratchIds = new Set(scratchTerminals.map((s) => s.id));
   const worktreeIds = new Set(worktrees.map((w) => w.id));
@@ -61,15 +57,10 @@ export function restoreWorkspace(
       .filter(([id]) => worktreeIds.has(id))
       .map(([id, set]) => [id, { ...EMPTY_PANE_SET, ...set }]),
   );
-  // Restored = every worktree the arrangement brings back, wherever it shows (a slot, or just a live
-  // pane set) — a Claude-only worktree has no `panes` entry, so slots must be included.
-  const restored = [...slots.map((s) => s.id), ...Object.keys(worktreePanes)]
-    .filter((id): id is string => !!id && worktreeIds.has(id));
   return {
     slots,
     scratchTerminals,
     scratchSeq: Math.max(ws.scratchSeq ?? 0, highestScratchN(scratchTerminals)),
     worktreePanes,
-    restoredWorktrees: Object.fromEntries(restored.map((id) => [id, true as const])),
   };
 }

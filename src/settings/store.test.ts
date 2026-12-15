@@ -55,14 +55,24 @@ describe("init — session restore", () => {
     expect(slotIds()).toEqual(["wt-3", null]);
     expect(st.scratchTerminals).toEqual([{ id: "scratch-1", title: "Scratch 1" }]);
     expect(st.worktreePanes["wt-3"].host).toBe(true);
-    expect(st.restoredWorktrees).toEqual({ "wt-3": true });
+  });
+
+  // A worktree paused or closed before the quit is in no slot, yet its conversation must still come back.
+  it("flags every worktree to resume its conversation, shown or not — never a scratch", () => {
+    const cockpit: CockpitConfig = {
+      ...structuredClone(baseCockpit),
+      worktrees: three,
+      workspace: { slots: ["wt-3", "scratch-1"], scratch: [{ id: "scratch-1", title: "Scratch 1" }], scratchSeq: 1, panes: {} },
+    };
+    useSettings.getState().init({ cockpit, layout: baseLayout });
+    expect(useSettings.getState().restoredWorktrees).toEqual({ "wt-1": true, "wt-2": true, "wt-3": true });
   });
 
   it("falls back to the first ongoing worktrees when the file has no workspace block", () => {
     const cockpit: CockpitConfig = { ...structuredClone(baseCockpit), worktrees: three };
     useSettings.getState().init({ cockpit, layout: baseLayout });
     expect(slotIds()).toEqual(["wt-1", "wt-2", "wt-3"]);
-    expect(useSettings.getState().restoredWorktrees).toEqual({});
+    expect(useSettings.getState().restoredWorktrees).toEqual({ "wt-1": true, "wt-2": true, "wt-3": true });
   });
 
   it("drops a slot id that no longer resolves, keeping the column count", () => {

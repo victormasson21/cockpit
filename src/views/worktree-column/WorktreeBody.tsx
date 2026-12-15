@@ -73,7 +73,7 @@ export function WorktreeBody({ worktree }: { worktree: Worktree }) {
 
   // One-shot: true only in the session that created this worktree, until the claude PTY's first ensure.
   const promptPending = useSettings((s) => Boolean(s.initialPromptPending[worktree.id]));
-  // True only for the first spawn after a restart, on a worktree the previous session had open.
+  // True for the first spawn after a restart or a Pause: that spawn resumes the last conversation.
   const restored = useSettings((s) => Boolean(s.restoredWorktrees[worktree.id]));
   const prompt = worktree.prompt; // captured so TS narrowing survives into the JSX callbacks (no `!`)
   // Resolved live (not read off the model) so a repo default saved after this worktree was created still applies.
