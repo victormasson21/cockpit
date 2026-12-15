@@ -2,7 +2,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useSettings } from "../../settings/store";
 import { makePtyId } from "../../worktrees/ptyId";
-import { resolveSlotEntity } from "../slots";
+import { resolveSlotEntity, type SlotEntity } from "../slots";
 import { isPrimaryTree, claudeCwd, claudeLinkToAdd, addLink } from "../../worktrees/model";
 import { latestClaudeSession } from "../../worktrees/api";
 import { canRelocate } from "../../worktrees/relocate";
@@ -30,6 +30,11 @@ const ACTIVITY_ICON: Record<Activity, ReactNode> = {
   running: <span className="wt-col__act--dim"><PlayIcon /></span>,
   paused: <span className="wt-col__act--dim"><PauseIcon /></span>,
 };
+
+// The pane that speaks for an entity: a worktree's claude pane, a scratch terminal's shell.
+const mainPtyId = (entity: SlotEntity): string | null =>
+  entity?.kind === "worktree" ? makePtyId(entity.worktree.id, "claude")
+    : entity?.kind === "scratch" ? makePtyId(entity.scratch.id, "shell") : null;
 
 export function SlotColumn({ value, onSelect, onClose, openPicker }: {
   value: string | null;
@@ -102,9 +107,17 @@ export function SlotColumn({ value, onSelect, onClose, openPicker }: {
     removeWorktree(id);
   };
 
+  // Picking an entity hands it the keyboard: its main pane takes focus once its terminal has spawned.
+  // Re-picking what is already shown mounts nothing, so it must not leave a request behind.
+  const requestPaneFocus = useSettings((s) => s.requestPaneFocus);
+  const pick = (id: string) => {
+    onSelect(id || null);
+    const ptyId = mainPtyId(resolveSlotEntity(id, worktrees, scratchTerminals));
+    if (ptyId && id !== activeId) requestPaneFocus(ptyId);
+  };
+
   // Tint the column icon when this slot's attention-bearing pane (worktree's claude / scratch's shell) bells.
-  const attnPtyId = entity?.kind === "worktree" ? makePtyId(entity.worktree.id, "claude")
-    : entity?.kind === "scratch" ? makePtyId(entity.scratch.id, "shell") : null;
+  const attnPtyId = mainPtyId(entity);
   const attention = useSettings((s) => (attnPtyId ? Boolean(s.attention[attnPtyId]) : false));
   // scratch → terminal glyph; worktree & empty slots → the logo, all coral while the slot needs attention.
   const icon = entity?.kind === "scratch"
@@ -142,7 +155,7 @@ export function SlotColumn({ value, onSelect, onClose, openPicker }: {
     <>
       {icon}
       <Dropdown
-        value={activeId} onChange={(v) => onSelect(v || null)} groups={pickerGroups}
+        value={activeId} onChange={pick} groups={pickerGroups}
         placeholder="Select…" variant="heading" onRename={onRename} editValue={editValue}
         onOpen={refreshActivity} openOnMount={openPicker}
       />
