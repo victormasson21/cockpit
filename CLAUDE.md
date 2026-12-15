@@ -100,8 +100,10 @@ This is a solo desktop app with no reviewers and no deploy gate, so a branch add
 merge step and guards nothing. Use a `feature/` branch only when the work wants one —
 a long spike, or a change you may abandon.
 
-Nothing else is relaxed. The build check and the secrets scan run before every commit,
-and every push is confirmed.
+**Commit and push to `main` without asking.** No commit-message confirmation, no push
+confirmation, no PRs: this is a personal project for now. Force pushes still ask.
+
+Nothing else is relaxed. The build check and the secrets scan run before every commit.
 
 ## As-built notes
 
