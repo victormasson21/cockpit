@@ -1,8 +1,8 @@
-// NotepadView.tsx — the Cockpit Notepad tab: note.md, rendered until you click it to edit, plus an optional
-// claude pane that edits the same file.
+// NotepadView.tsx — the Cockpit Notepad tab: the editor over note.md, plus an optional claude pane that
+// edits the same file.
 import { noteDir } from "./api";
 import { useNoteFile } from "./useNoteFile";
-import { NoteBody } from "./NoteBody";
+import { NoteEditor } from "./NoteEditor";
 import { NOTE_NAME, notepadAutostart } from "../../worktrees/claudeCmd";
 import { NOTEPAD_ID } from "../../worktrees/ptyId";
 import { killPanes } from "../../worktrees/paneLifecycle";
@@ -30,7 +30,7 @@ export function NotepadView({ claudeDir, onOpenClaude, onCloseClaude }: {
 
   return (
     <div className="notepad">
-      <NoteBody note={note} />
+      <NoteEditor note={note} />
       {/* A direct flex child, so the pane's own open/closed flex rules decide how much column it takes. */}
       {claudeDir && (
         <WorktreePane
