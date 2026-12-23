@@ -21,8 +21,8 @@ The heart — terminals + worktrees — is done. The product arc from here is th
 > ✅ **Sub-project 4 — Auth manager + Slack unread tile — done & merged.** The pattern's first real instance:
 > macOS Keychain token store (`keychain.rs`), Slack browser-OAuth + polling provider (`slack.rs`) emitting
 > `slack://unread`, connections registry (`auth.rs`), Cockpit-view tile column + `SlackTile` + Settings → Connections.
-> Moved to `CLAUDE.md` "Status". **Live/GUI smoke still pending human** (needs a real Slack app — pins the unread
-> endpoint fields). Its deferred follow-ups are captured under "Smaller iterations → Integrations / Slack" below.
+> The unread tile was removed 2026-12-23; the Keychain store, OAuth and connections registry stay and serve PR
+> Reviews. How to bring it back: "Smaller iterations → Integrations / Slack" below.
 
 1. **Sub-project 5 — Linear tile.** Next up. Second provider+panel instance: assigned/active issues. Validates that the Nth integration is mechanical. **Reuses SP4's `keychain.rs` + `auth.rs` connections registry wholesale** (Linear is also OAuth). The deferred `linear.rs` Rust provider swap point lands here (today Linear is resolved via the Claude CLI's MCP only during deduce).
 
@@ -41,12 +41,15 @@ The heart — terminals + worktrees — is done. The product arc from here is th
 
 ## Smaller iterations (scoped, ~1 PR each)
 
-### Integrations / Slack (SP4 follow-ups)
-- **Live/GUI smoke + pin the unread endpoint.** The one outstanding SP4 item: connect a real Slack app and verify the OAuth round-trip; confirm/adjust the `conversations.info` (`unread_count_display`/`last_read`) + `conversations.history` field paths against a live token (see the in-code NOTE in `parse_conversation`); confirm the tile renders watched unread + preview + relative time and rows link out.
+### Integrations / Slack
 - **CSRF `state` in the Slack OAuth flow.** `authorize_url` omits a `state` param. Low risk for an ephemeral loopback, but add a random `state` + callback check — SP5's Linear OAuth will copy this template, so harden it once.
 - **Resolve a Slack display name.** Status shows the raw user id ("Connected as U0123ABC"); a `users.info` lookup after token exchange would show a real name.
-- **Socket Mode realtime push.** Polling-only by design (see spec "Why polling, not Socket Mode"); revisit only if ~30s + focus-refresh proves too stale.
-- **Slack tile polish.** Skip per-conversation `conversations.info` errors for stale watched ids (a left channel shouldn't set the snapshot error every poll); replace a few hardcoded `slack.css` values with `--radius`/`--space-*` tokens.
+- **Bring back the Slack unread tile.** Removed 2026-12-23 in `e494d82`. To restore it:
+  1. Run `git revert e494d82`. That one commit holds the whole removal: the tile, the 30 s poll, the watched-conversations picker, the Slack worktree button and the direct-message scopes.
+  2. Rebuild the app, then pick the watched conversations again in Settings → Slack. The saved list is dropped from `cockpit.json` the first time a build without the tile saves settings.
+  3. If you connected Slack while the tile was gone, disconnect and connect again. That token has no direct-message access.
+
+  If the revert conflicts, start with `src/tiles/slack/SlackTile.tsx` and `src-tauri/src/slack.rs` from `e494d82^`. Ideas parked with the tile: Socket Mode instead of polling, and ignoring errors for channels you have left.
 
 ### Worktrees & Checkout
 - **Worktree lifecycle status (thread 2).** A ticket-shaped, user-set status per worktree — in progress / on hold / PR'd / awaiting release / … — closer in function to a Linear ticket status than to anything runtime. Needs scoping (vocabulary, who sets it and when, whether any of it can be inferred from git/PR state, where it shows). **The persisted `Worktree.status: "ongoing" | "completed"` field is reserved for this**: it currently has no writer, and its only readers are the slot picker's `ongoing` filter and `initSlots`. Deliberately kept separate from the derived, session-only `activity` marker shipped 2026-08-20 (displayed / running / paused) — see the CLAUDE.md note for why the two must not share a name.

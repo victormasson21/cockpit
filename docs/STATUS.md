@@ -1057,3 +1057,7 @@ falls back to Night sky. The live Underground map now lives in its own repo, `~/
 
 ✅ **Notepad tab renders markdown (2026-12-23).** The tab now behaves like the notepad tiles: rendered markdown at rest,
 the editor on click, back on blur. Both share `src/views/notepad/NoteBody.tsx`.
+
+✅ **Slack unread tile removed (2026-12-23, `e494d82`).** Gone with it: the 30 s poll, the watched-conversations picker, the
+Slack worktree button and the direct-message scopes. The Slack connection stays, because PR Reviews reads its channel
+through it. To bring the tile back, run `git revert e494d82`; the steps are in `docs/ROADMAP.md` › Integrations / Slack.
