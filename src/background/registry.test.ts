@@ -45,34 +45,4 @@ describe("BACKGROUNDS", () => {
   it("ships the aurora variant", () => {
     expect(BACKGROUNDS.some((b) => b.id === "aurora")).toBe(true);
   });
-  it("ships the London map variant", () => {
-    expect(BACKGROUNDS.some((b) => b.id === "london-map")).toBe(true);
-  });
-  // Both the TfL and OpenStreetMap licences require credit, and a background has nowhere to show it —
-  // so the variant carries the text and the picker displays it. An empty string would silently
-  // satisfy the type while breaching the licence.
-  it("has non-empty attribution wherever attribution is declared", () => {
-    for (const b of BACKGROUNDS) {
-      if (b.attribution !== undefined) expect(b.attribution.trim().length).toBeGreaterThan(0);
-    }
-  });
-  it("credits both open-data sources on the London map", () => {
-    const attribution = BACKGROUNDS.find((b) => b.id === "london-map")?.attribution ?? "";
-    expect(attribution).toMatch(/TfL/);
-    expect(attribution).toMatch(/OpenStreetMap/);
-  });
-});
-
-describe("the live London map", () => {
-  const live = BACKGROUNDS.find((b) => b.id === "london-map-live");
-
-  // A SEPARATE variant, not a setting on the static map (spec §8): picking a background must never
-  // silently start network activity you did not ask for, and the trains have to be deletable wholesale.
-  it("is its own entry alongside the static map", () => {
-    expect(live).toBeDefined();
-    expect(BACKGROUNDS.some((b) => b.id === "london-map")).toBe(true);
-  });
-  it("credits TfL, whose licence requires it for the live feed too", () => {
-    expect(live?.attribution).toContain("Powered by TfL Open Data");
-  });
 });

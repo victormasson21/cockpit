@@ -1050,3 +1050,7 @@ to a blank chat. Pause then reopen in the same session already resumed.
 terminal titled `Review <repo> #<n>` and runs `claude '/code-review <pr link>'` from the home directory
 (`src/tiles/pr/startReview.ts`). The process starts on click, even when all three panels are taken; pick it from a
 panel's list. The "PR reviews" worktree context in Settings is gone, because nothing reads it.
+
+✅ **London backgrounds removed (2026-12-23).** "London map" and "London Underground" are gone from Settings ›
+Appearance, with their data, bake scripts and the `attribution` field only they used. A config that still names one
+falls back to Night sky. The live Underground map now lives in its own repo, `~/Repos/perso/london-underground`.

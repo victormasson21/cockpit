@@ -62,8 +62,6 @@ Nobody may legally fork, use, or redistribute it.
 2. Add a `NOTICE` file for bundled third-party assets. Inter and JetBrains Mono
    ship inside the app via `@fontsource`, and the SIL Open Font License requires
    their licence text to travel with them.
-3. Keep the existing OpenStreetMap and TfL attribution in `README.md`. It already
-   meets both licences.
 
 ### B4. Design docs use internal example names
 
@@ -211,19 +209,17 @@ read the command *before* running it — only a tooltip shows it.
 
 ### S4. No content-security policy
 
-`tauri.conf.json` sets `"csp": null`. The webview loads local assets only,
-except the London Underground background, which fetches `api.tfl.gov.uk`.
+`tauri.conf.json` sets `"csp": null`. The webview loads local assets only.
 
-**Fix:** set `default-src 'self'` plus one `connect-src` for that host.
+**Fix:** set `default-src 'self'`.
 
 ### S5. No privacy statement
 
-Three things leave the machine. Repository digests — `package.json` fields plus
+Two things leave the machine. Repository digests — `package.json` fields plus
 800 characters of README — go to Anthropic through the `claude` CLI. Slack and
-Linear content passes through the CLI's MCP connectors. The London Underground
-background polls TfL.
+Linear content passes through the CLI's MCP connectors.
 
-All three are reasonable. None is disclosed in one place.
+Both are reasonable. Neither is disclosed in one place.
 
 **Fix:** add a "What leaves your machine" section to `README.md`.
 
