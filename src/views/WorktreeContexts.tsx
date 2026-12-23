@@ -6,7 +6,6 @@ import type { WorktreeSource } from "../worktrees/worktreeContext";
 
 const SOURCES: { source: WorktreeSource; label: string }[] = [
   { source: "todo", label: "To Do items" },
-  { source: "slack", label: "Slack messages" },
 ];
 
 export function WorktreeContexts() {

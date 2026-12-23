@@ -21,12 +21,12 @@ The terminals are the heart; integrations are panels around them.
 - **Attention highlight** — when Claude Code (in a worktree's Claude pane or a scratch
   terminal) rings the terminal bell to ask for you, the pane lights up with a warm glow
   until you type a response. Requires a one-time Claude setup (below).
-- **Tiles** — a **Slack unread** tile (watched channels, with preview + relative time;
-  click a row to jump to Slack), plus local **To Do** and **Timer** widgets, all built
-  on a shared `<Tile>` shell.
-- **Panel system** — an extensible provider/panel pattern so integrations (Slack first,
-  then Linear/GitHub/Calendar) can be added one at a time without re-architecting.
-  Tokens live in the macOS Keychain; connect integrations in **Settings → Connections**.
+- **Tiles** — a **PR Reviews** tile (review requests from one Slack channel, each with a
+  button that starts a Claude review), plus local **Notes**, **To Do** and **Timer**
+  widgets, all built on a shared `<Tile>` shell.
+- **Panel system** — an extensible provider/panel pattern so integrations (PR Reviews
+  first, then Linear/GitHub/Calendar) can be added one at a time without re-architecting.
+  Tokens live in the macOS Keychain; connect Slack in **Settings → Slack**.
 
 ## Claude Code setup
 
@@ -43,16 +43,17 @@ Canopy highlights that pane. Note Claude rings after a short idle interval, not 
 instant a prompt appears — so expect a brief delay. Without this setting (default
 `"auto"`), Claude sends no bell in Canopy's terminal and no pane will highlight.
 
-## Slack tile setup
+## Slack setup
 
-The Slack unread tile talks directly to Slack with your own app (no third-party server;
+The PR Reviews tile reads one Slack channel with your own app (no third-party server;
 the token is stored in the macOS Keychain). One-time setup:
 
 1. Create a Slack app at [api.slack.com/apps](https://api.slack.com/apps).
-2. Add the **User Token Scopes** the tile needs (read channels/messages) and a redirect
-   URL of `http://localhost:9000/callback` (Canopy's loopback OAuth uses ports 9000–9009).
-3. In Canopy, open **Settings → Connections**, paste the app's client id/secret, then
-   **Connect** to run the OAuth round-trip and pick the channels to watch.
+2. Add these **User Token Scopes**: `channels:read`, `channels:history`, `groups:read`,
+   `groups:history`, `users:read`. Add a redirect URL of `http://localhost:9000/callback`
+   (Canopy's loopback OAuth uses ports 9000–9009).
+3. In Canopy, open **Settings → Slack**, paste the app's client id/secret, then
+   **Connect** to run the OAuth round-trip and pick the PR reviews channel.
 
 ## Stack
 

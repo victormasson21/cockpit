@@ -6,6 +6,5 @@
   color: var(--tx-2); font-size: var(--fs-sm);
 }
 .create-wt-btn:hover { color: var(--accent); border-color: var(--accent); }
-.create-wt-btn:disabled { opacity: 0.5; cursor: default; }
 .create-wt-btn__label { line-height: 1; }
 .create-wt-btn__ico { flex: 0 0 auto; display: block; }

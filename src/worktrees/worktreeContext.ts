@@ -1,7 +1,7 @@
 // worktreeContext.ts — per-source context templates prepended to a worktree's initial Claude
 // prompt (step 2 only; never the deduce/routing input). Pure, no IO.
 
-export type WorktreeSource = "manual" | "slack" | "todo";
+export type WorktreeSource = "manual" | "todo";
 
 // Shipped defaults; a configured value (including "") overrides these.
 export const DEFAULT_CONTEXTS: Record<string, string> = {

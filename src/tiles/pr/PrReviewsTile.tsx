@@ -7,8 +7,7 @@ import { RestartIcon } from "../../views/icons";
 import { useSettings } from "../../settings/store";
 import { prReviewsFetch } from "./api";
 import { startReview } from "./startReview";
-import { relativeTime } from "../slack/time";
-import "../slack/slack.css"; // reuse the gear/cta/empty styles
+import { relativeTime } from "./time";
 import "./pr.css";
 
 export function PrReviewsTile({ onOpenSettings }: { onOpenSettings: () => void }) {
@@ -47,7 +46,7 @@ export function PrReviewsTile({ onOpenSettings }: { onOpenSettings: () => void }
     if (!silent) setRefreshing(false);
   };
 
-  // Auto-refresh: every 2 min while open + on window focus (mirrors the Slack tile), both silent.
+  // Auto-refresh: every 2 min while open + on window focus, both silent.
   useEffect(() => {
     const auto = () => doRefresh({ silent: true });
     const timer = setInterval(auto, 120_000);
@@ -64,7 +63,7 @@ export function PrReviewsTile({ onOpenSettings }: { onOpenSettings: () => void }
       <button className="pr-tile__clear" disabled={items.length === 0} onClick={clearPrItems}>Clear</button>
       {rel && <span className="pr-tile__refreshed">{rel === "now" ? "Refreshed now" : `Refreshed ${rel} ago`}</span>}
       <button
-        className={`slack-tile__gear${refreshing ? " slack-tile__gear--spin" : ""}`}
+        className={`pr-tile__refresh${refreshing ? " pr-tile__refresh--spin" : ""}`}
         aria-label="refresh pr reviews"
         disabled={!pr?.channelId || refreshing}
         onClick={() => doRefresh({ silent: false })}
@@ -77,12 +76,12 @@ export function PrReviewsTile({ onOpenSettings }: { onOpenSettings: () => void }
   return (
     <Tile title="PR REVIEWS" actions={actions} className="pr-tile">
       {!pr?.channelId ? (
-        <button className="slack-tile__cta" onClick={onOpenSettings}>Pick a PR channel in Settings</button>
+        <button className="pr-tile__cta" onClick={onOpenSettings}>Pick a PR channel in Settings</button>
       ) : (
         <>
           {error && <div className="pr-tile__error">⚠ {error}</div>}
           {items.length === 0 && !error ? (
-            <div className="slack-tile__empty">No PR requests</div>
+            <div className="pr-tile__empty">No PR requests</div>
           ) : (
             <ul className="pr-tile__list">
               {items.map((i) => (

@@ -94,8 +94,8 @@ describe("worktree contexts and the launch view", () => {
 
   it("setWorktreeContext stores per-source text, preserving siblings", () => {
     useSettings.getState().setWorktreeContext("todo", "plan it");
-    useSettings.getState().setWorktreeContext("slack", "review it");
-    expect(useSettings.getState().cockpit.worktreeContexts).toEqual({ todo: "plan it", slack: "review it" });
+    useSettings.getState().setWorktreeContext("manual", "review it");
+    expect(useSettings.getState().cockpit.worktreeContexts).toEqual({ todo: "plan it", manual: "review it" });
   });
 
   it("setDefaultView persists the active view as the launch view", () => {

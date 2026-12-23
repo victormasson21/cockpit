@@ -1,4 +1,4 @@
-// time.ts — compact relative-time label for Slack rows (Slack ts is epoch seconds, possibly fractional).
+// time.ts — compact relative-time label from a timestamp in epoch seconds.
 export function relativeTime(tsSeconds: number, nowMs: number): string {
   const deltaSec = Math.max(0, Math.floor(nowMs / 1000 - tsSeconds));
   if (deltaSec < 60) return "now";

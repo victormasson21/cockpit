@@ -98,26 +98,15 @@ without them.
 **Fix:** list the prerequisites in `README.md`, above the setup steps. State the
 version each was verified against.
 
-### O3. Slack setup is under-specified, and one port range is wrong
+### O3. The Slack OAuth port range is wrong
 
-The README asks the user to add "the User Token Scopes the tile needs (read
-channels/messages)". The code needs an exact string
-(`slack.rs`, `SCOPES`):
-
-```
-channels:read,channels:history,groups:read,groups:history,
-im:read,im:history,mpim:read,mpim:history,users:read
-```
-
-A latent bug sits beside it. `slack_connect` binds the first free port in
+`slack_connect` binds the first free port in
 **9000–9009** and sends that port as `redirect_uri`. The README tells the user
 to register only `:9000`. Slack matches the redirect URI exactly. If port 9000
 is busy, OAuth fails with an unhelpful Slack error.
 
-**Fix:**
-1. Publish the exact scope string.
-2. Either tell the user to register all ten redirect URLs, or bind port 9000
-   only and fail with a clear message when it is busy.
+**Fix:** either tell the user to register all ten redirect URLs, or bind port 9000
+only and fail with a clear message when it is busy.
 
 ### O4. Remaining onboarding items
 

@@ -18,12 +18,12 @@
 }
 .slack-connections__primary:hover:not(:disabled) { background-image: linear-gradient(var(--hover), var(--hover)); border-color: transparent; }
 
-/* watched-channels picker */
-.slack-connections__watched {
+/* PR reviews channel picker */
+.slack-connections__channels {
   display: grid; gap: var(--space-1); max-height: 200px; overflow: auto;
   border-top: 1px solid var(--divider); padding-top: var(--space-2);
 }
-.slack-connections__watched-label { font-size: var(--fs-sm); color: var(--tx-2); }
+.slack-connections__channels-label { font-size: var(--fs-sm); color: var(--tx-2); }
 /* compact search box; base look inherited from the global input theme in tokens.css */
-.slack-connections__watch-search { font-size: var(--fs-sm); padding: 4px 8px; }
-.slack-connections__watch-row { display: flex; gap: var(--space-1); align-items: center; font-size: var(--fs-sm); }
+.slack-connections__channel-search { font-size: var(--fs-sm); padding: 4px 8px; }
+.slack-connections__channel-row { display: flex; gap: var(--space-1); align-items: center; font-size: var(--fs-sm); }

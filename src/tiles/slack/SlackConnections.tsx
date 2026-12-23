@@ -1,24 +1,22 @@
-// SlackConnections.tsx — Settings section: enter Slack app credentials, connect/disconnect, pick watched channels.
+// SlackConnections.tsx — Settings section: enter Slack app credentials, connect/disconnect, pick the PR reviews channel.
 import { useEffect, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useSettings } from "../../settings/store";
-import { slackStatus, slackConnect, slackDisconnect, slackSetCredentials, slackListConversations, slackSetWatched } from "./api";
-import type { SlackStatus, ConversationMeta } from "./types";
-import { filterConversations } from "./watchFilter";
+import { slackStatus, slackConnect, slackDisconnect, slackSetCredentials, slackListChannels } from "./api";
+import type { SlackStatus, ChannelMeta } from "./types";
+import { filterChannels } from "./channelFilter";
 import "./SlackConnections.css";
 
 export function SlackConnections() {
   const slack = useSettings((s) => s.cockpit.integrations?.slack);
   const prChannelId = useSettings((s) => s.cockpit.integrations?.prReviews?.channelId);
   const setSlackClientId = useSettings((s) => s.setSlackClientId);
-  const setSlackWatched = useSettings((s) => s.setSlackWatched);
   const setPrChannel = useSettings((s) => s.setPrChannel);
   const [status, setStatus] = useState<SlackStatus>({ connected: false, hasCredentials: false });
   const [clientId, setClientId] = useState(slack?.clientId ?? "");
   const [clientSecret, setClientSecret] = useState("");
-  const [convs, setConvs] = useState<ConversationMeta[]>([]);
-  const [watchFilter, setWatchFilter] = useState("");
+  const [channels, setChannels] = useState<ChannelMeta[]>([]);
   const [prFilter, setPrFilter] = useState("");
   const [connectError, setConnectError] = useState<string | null>(null);
 
@@ -32,9 +30,9 @@ export function SlackConnections() {
     return () => { p.then((u) => u()); };
   }, []);
 
-  // Load the conversation list (channels + DMs) for the picker once connected.
+  // Load the channel list for the picker once connected.
   useEffect(() => {
-    if (status.connected) slackListConversations().then(setConvs).catch(() => {});
+    if (status.connected) slackListChannels().then(setChannels).catch(() => {});
   }, [status.connected]);
 
   const saveCreds = async () => {
@@ -45,13 +43,6 @@ export function SlackConnections() {
   };
   const connect = async () => { setConnectError(null); const url = await slackConnect(); await openUrl(url); };
   const disconnect = async () => { await slackDisconnect(); setStatus(await slackStatus()); };
-
-  const toggleWatch = async (id: string) => {
-    const current = slack?.watchedChannelIds ?? [];
-    const next = current.includes(id) ? current.filter((x) => x !== id) : [...current, id];
-    setSlackWatched(next);
-    await slackSetWatched(next);
-  };
 
   return (
     <div className="slack-connections">
@@ -66,35 +57,18 @@ export function SlackConnections() {
           ? <button onClick={disconnect}>Disconnect</button>
           : <button className="slack-connections__primary" onClick={connect} disabled={!status.hasCredentials}>Connect Slack</button>}
       </div>
-      {status.connected && (
-        <div className="slack-connections__watched">
-          <span className="slack-connections__watched-label">Watched conversations</span>
-          <input
-            className="slack-connections__watch-search"
-            placeholder="Search channels & DMs…"
-            value={watchFilter}
-            onChange={(e) => setWatchFilter(e.target.value)}
-          />
-          {filterConversations(convs, watchFilter).map((c) => (
-            <label key={c.id} className="slack-connections__watch-row">
-              <input type="checkbox" checked={(slack?.watchedChannelIds ?? []).includes(c.id)} onChange={() => toggleWatch(c.id)} />
-              {c.kind === "channel" ? "#" : "@"} {c.name}
-            </label>
-          ))}
-        </div>
-      )}
       {/* PR Reviews tile source: one channel, single-select (radio). Persisted as integrations.prReviews.channelId. */}
       {status.connected && (
-        <div className="slack-connections__watched">
-          <span className="slack-connections__watched-label">PR reviews channel</span>
+        <div className="slack-connections__channels">
+          <span className="slack-connections__channels-label">PR reviews channel</span>
           <input
-            className="slack-connections__watch-search"
+            className="slack-connections__channel-search"
             placeholder="Search channels…"
             value={prFilter}
             onChange={(e) => setPrFilter(e.target.value)}
           />
-          {filterConversations(convs.filter((c) => c.kind === "channel"), prFilter).map((c) => (
-            <label key={c.id} className="slack-connections__watch-row">
+          {filterChannels(channels, prFilter).map((c) => (
+            <label key={c.id} className="slack-connections__channel-row">
               <input type="radio" name="pr-reviews-channel" checked={prChannelId === c.id} onChange={() => setPrChannel(c.id)} />
               # {c.name}
             </label>

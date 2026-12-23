@@ -13,7 +13,6 @@ describe("effectiveContext", () => {
     expect(effectiveContext("todo", undefined)).toBe(DEFAULT_CONTEXTS["todo"]);
   });
   it("returns empty string for a source with no default and no config", () => {
-    expect(effectiveContext("slack", {})).toBe("");
     expect(effectiveContext("manual", {})).toBe("");
   });
 });

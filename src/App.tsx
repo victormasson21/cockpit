@@ -178,8 +178,7 @@ function App() {
       .then((s) => {
         init(s);
         setView(normalizeView(s.cockpit.preferences.defaultView));
-        const slack = s.cockpit.integrations?.slack;
-        slackInit(slack?.clientId, slack?.watchedChannelIds ?? []).catch(() => {});
+        slackInit(s.cockpit.integrations?.slack?.clientId).catch(() => {});
       })
       .catch((e) => console.error("load failed", e));
   }, [init]);

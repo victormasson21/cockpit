@@ -10,21 +10,19 @@ import { baseCockpit, resetStore } from "./fixtures";
 const withSlack = () => ({
   cockpit: {
     ...structuredClone(baseCockpit),
-    integrations: { slack: { clientId: "c1", watchedChannelIds: ["C0"] } },
+    integrations: { slack: { clientId: "c1" } },
   },
 });
 
 describe("slack config actions", () => {
   beforeEach(() => resetStore(withSlack()));
 
-  it("setSlackClientId keeps the watched list", () => {
+  it("setSlackClientId keeps the PR reviews sibling", () => {
+    useSettings.getState().setPrChannel("C1");
     useSettings.getState().setSlackClientId("c2");
-    expect(useSettings.getState().cockpit.integrations?.slack).toEqual({ clientId: "c2", watchedChannelIds: ["C0"] });
-  });
-
-  it("setSlackWatched keeps the client id", () => {
-    useSettings.getState().setSlackWatched(["C1", "D2"]);
-    expect(useSettings.getState().cockpit.integrations?.slack).toEqual({ clientId: "c1", watchedChannelIds: ["C1", "D2"] });
+    const { integrations } = useSettings.getState().cockpit;
+    expect(integrations?.slack).toEqual({ clientId: "c2" });
+    expect(integrations?.prReviews?.channelId).toBe("C1");
   });
 });
 

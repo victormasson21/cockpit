@@ -46,7 +46,7 @@ pub fn pr_reviews_fetch(
             })
         })
         .collect();
-    // extend(), not replace: the 30s poll thread may have cached names while we were on the network.
+    // extend(), not replace: another refresh may have cached names while we were on the network.
     manager.state.lock().unwrap().user_names.extend(names);
     Ok(PrFetchResult { items, newest_ts: newest_ts(&messages) })
 }

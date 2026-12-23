@@ -21,7 +21,7 @@ export interface Preferences {
 export interface HostConfig { startCmd: string; address: string }
 export interface KnownRepo { path: string; host?: HostConfig }
 export interface WorktreeLink { label: string; url: string }
-export interface SlackIntegration { clientId?: string; watchedChannelIds: string[] }
+export interface SlackIntegration { clientId?: string }
 // One captured PR review request (render-ready; id = the Slack message ts).
 export interface PrReviewItem {
   id: string;

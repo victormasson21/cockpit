@@ -96,8 +96,6 @@ pub struct WorktreeLocation {
 pub struct SlackIntegration {
     #[serde(rename = "clientId", default, skip_serializing_if = "Option::is_none")]
     pub client_id: Option<String>,
-    #[serde(rename = "watchedChannelIds", default)]
-    pub watched_channel_ids: Vec<String>,
 }
 
 // One captured PR review request (resolved at fetch time; render-ready). id = the Slack message ts.
@@ -457,7 +455,6 @@ mod tests {
         let cfg: CockpitConfig = serde_json::from_str(json).unwrap();
         let slack = cfg.integrations.slack.unwrap();
         assert_eq!(slack.client_id.as_deref(), Some("123.456"));
-        assert_eq!(slack.watched_channel_ids, vec!["C1", "D2"]);
     }
 
     #[test]
