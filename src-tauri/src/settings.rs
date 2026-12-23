@@ -152,7 +152,7 @@ pub struct TodoItem {
     pub list_id: Option<String>,
 }
 
-// A notepad tile in the Cockpit tiles column: its file is <id>.md under the notepad dir.
+// A notepad tile under To Do in the Cockpit right column: its file is <id>.md under the notepad dir.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct NoteTile {
     pub id: String,

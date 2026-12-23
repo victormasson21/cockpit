@@ -1058,3 +1058,6 @@ falls back to Night sky. The live Underground map now lives in its own repo, `~/
 ✅ **Slack unread tile removed (2026-12-23, `e494d82`).** Gone with it: the 30 s poll, the watched-conversations picker, the
 Slack worktree button and the direct-message scopes. The Slack connection stays, because PR Reviews reads its channel
 through it. To bring the tile back, run `git revert e494d82`; the steps are in `docs/ROADMAP.md` › Integrations / Slack.
+
+✅ **Notes moved under To Do (2026-12-23).** The note tiles now sit in the Cockpit right column and take the height To Do
+leaves free. A long to-do list scrolls inside its own tile, so the notes stay in view.

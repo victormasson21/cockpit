@@ -148,7 +148,7 @@ export function TodoTile() {
   );
 
   return (
-    <Tile title="TO DO" icon={<span>☑</span>}>
+    <Tile title="TO DO" icon={<span>☑</span>} className="todo-tile">
       <div className="todo">
         {/* Tab bar: click a tab to switch, click the ACTIVE tab's name to rename it, ✕ deletes an emptied one. */}
         <nav className="todo__tabs">

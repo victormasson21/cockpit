@@ -1,4 +1,4 @@
-// CockpitView.tsx — dashboard view: left TILES column (PR reviews / notepads / Timer) + centre (Notepad | Diff tabs) + right To Do column.
+// CockpitView.tsx — dashboard view: left TILES column (PR reviews / Timer) + centre (Notepad | Diff tabs) + right column (To Do / notes).
 import { useState } from "react";
 import "./CockpitView.css";
 import { PrReviewsTile } from "../tiles/pr/PrReviewsTile";
@@ -37,7 +37,6 @@ export function CockpitView({ onOpenSettings, notepadClaudeDir, setNotepadClaude
       <aside className="cockpit-view__tiles">
         <div className="cockpit-view__tiles-label">TILES</div>
         <PrReviewsTile onOpenSettings={onOpenSettings} />
-        {notes.map((n) => <NotepadTile key={n.id} note={n} />)}
         <TimerTile />
       </aside>
       <div className="cockpit-view__main">
@@ -59,6 +58,7 @@ export function CockpitView({ onOpenSettings, notepadClaudeDir, setNotepadClaude
       </div>
       <aside className="cockpit-view__todo">
         <TodoTile />
+        {notes.map((n) => <NotepadTile key={n.id} note={n} />)}
       </aside>
     </div>
   );

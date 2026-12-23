@@ -1,4 +1,4 @@
-// NotepadTile.tsx — a notepad in the tiles column: the note rendered as markdown, swapped for the shared
+// NotepadTile.tsx — a notepad under the To Do tile: the note rendered as markdown, swapped for the shared
 // editor over <id>.md while you edit it, under a click-to-rename title.
 import { useEffect, useState, type ReactNode } from "react";
 import Markdown, { type MarkdownToJSX } from "markdown-to-jsx/react";
