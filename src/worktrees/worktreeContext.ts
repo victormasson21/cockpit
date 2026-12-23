@@ -1,11 +1,10 @@
 // worktreeContext.ts — per-source context templates prepended to a worktree's initial Claude
 // prompt (step 2 only; never the deduce/routing input). Pure, no IO.
 
-export type WorktreeSource = "manual" | "slack" | "todo" | "pr-review";
+export type WorktreeSource = "manual" | "slack" | "todo";
 
 // Shipped defaults; a configured value (including "") overrides these.
 export const DEFAULT_CONTEXTS: Record<string, string> = {
-  "pr-review": "use the /code-review tool to review this PR",
   todo: "use the /brainstorming tool to plan implementation",
 };
 

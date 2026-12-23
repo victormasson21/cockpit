@@ -1,12 +1,12 @@
 // PrReviewsTile.tsx — manual-refresh list of PR review requests from the configured Slack channel;
-// Remove drops an item, Review fires the existing background deduce→create worktree flow.
+// Remove drops an item, Review runs /code-review on the PR in a scratch terminal.
 import { useEffect, useRef, useState } from "react";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { Tile } from "../Tile";
 import { RestartIcon } from "../../views/icons";
 import { useSettings } from "../../settings/store";
-import { CreateWorktreeButton } from "../../views/CreateWorktreeButton";
 import { prReviewsFetch } from "./api";
+import { startReview } from "./startReview";
 import { relativeTime } from "../slack/time";
 import "../slack/slack.css"; // reuse the gear/cta/empty styles
 import "./pr.css";
@@ -99,7 +99,7 @@ export function PrReviewsTile({ onOpenSettings }: { onOpenSettings: () => void }
                   </div>
                   <div className="pr-tile__actions">
                     <button className="pr-tile__remove" onClick={() => removePrItem(i.id)}>Remove</button>
-                    <CreateWorktreeButton source="pr-review" view="cockpit" getInput={() => `${i.title} ${i.url}`} title="Create worktree to review this PR" />
+                    <button className="pr-tile__review" title="Run /code-review in a scratch terminal" onClick={() => startReview(i).catch((e) => setError(String(e)))}>Review</button>
                   </div>
                 </li>
               ))}

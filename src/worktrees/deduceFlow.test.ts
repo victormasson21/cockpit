@@ -114,11 +114,11 @@ describe("startDeduceFlow", () => {
     const { session, state } = fakeSession();
     const deps = okDeps();
     await startDeduceFlow(
-      { prompt: "review https://github.com/a/b/pull/3", view: "cockpit", source: "pr-review" },
+      { prompt: "review https://github.com/a/b/pull/3", view: "cockpit", source: "todo" },
       { session, ...deps },
     );
     expect(state.worktrees[0].prompt).toBe(
-      "use the /code-review tool to review this PR\n\nreview https://github.com/a/b/pull/3",
+      "use the /brainstorming tool to plan implementation\n\nreview https://github.com/a/b/pull/3",
     );
     expect(deps.deduce).toHaveBeenCalledWith("review https://github.com/a/b/pull/3", ["/a"]);
   });

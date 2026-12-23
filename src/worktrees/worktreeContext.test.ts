@@ -6,10 +6,10 @@ describe("effectiveContext", () => {
     expect(effectiveContext("todo", { todo: "custom text" })).toBe("custom text");
   });
   it("a configured empty string overrides the default (cleared field = no context)", () => {
-    expect(effectiveContext("pr-review", { "pr-review": "" })).toBe("");
+    expect(effectiveContext("todo", { todo: "" })).toBe("");
   });
   it("falls back to the shipped default when the key is absent", () => {
-    expect(effectiveContext("pr-review", {})).toBe(DEFAULT_CONTEXTS["pr-review"]);
+    expect(effectiveContext("todo", {})).toBe(DEFAULT_CONTEXTS["todo"]);
     expect(effectiveContext("todo", undefined)).toBe(DEFAULT_CONTEXTS["todo"]);
   });
   it("returns empty string for a source with no default and no config", () => {

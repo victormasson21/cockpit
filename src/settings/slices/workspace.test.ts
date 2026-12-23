@@ -240,7 +240,7 @@ describe("startDeduceWorktree — wiring to the real store", () => {
   it("carries a deduction through to a placed worktree", async () => {
     vi.mocked(deduceWorktree).mockResolvedValue(deduced);
     vi.mocked(createWorktree).mockResolvedValue("/wt/fix-login");
-    useSettings.getState().startDeduceWorktree("fix the login bug", "cockpit", "pr-review");
+    useSettings.getState().startDeduceWorktree("fix the login bug", "cockpit", "todo");
     // Placed synchronously, before the chain awaits anything.
     expect(useSettings.getState().pendingWorktrees).toEqual([
       { id: "pending-1", prompt: "fix the login bug", status: "deducing", view: "cockpit" },
@@ -256,7 +256,7 @@ describe("startDeduceWorktree — wiring to the real store", () => {
     expect(wt.worktreePath).toBe("/wt/fix-login");
     expect(slotIds()).toEqual([wt.id]); // swapped in place, same column
     expect(st.initialPromptPending[wt.id]).toBe(true);
-    expect(wt.prompt).toBe("use the /code-review tool to review this PR\n\nfix the login bug");
+    expect(wt.prompt).toBe("use the /brainstorming tool to plan implementation\n\nfix the login bug");
     expect(deduceWorktree).toHaveBeenCalledWith("fix the login bug", ["/a"]); // deduce got the bare input
     expect(st.worktreeError).toBeNull();
   });

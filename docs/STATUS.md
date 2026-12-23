@@ -1045,3 +1045,8 @@ now takes arrow keys and Enter. `Cmd+L` opens the Linear input. Dock-menu Quit s
 the ones the saved arrangement shows, so the first Claude spawn of any worktree runs `claude --continue || claude`. This
 closes two gaps: a worktree paused before the quit, and one whose column was closed while Claude ran, both came back
 to a blank chat. Pause then reopen in the same session already resumed.
+
+✅ **PR Reviews runs a review, not a worktree (2026-12-23).** The tile's `Add` button is now `Review`: it opens a scratch
+terminal titled `Review <repo> #<n>` and runs `claude '/code-review <pr link>'` from the home directory
+(`src/tiles/pr/startReview.ts`). The process starts on click, even when all three panels are taken; pick it from a
+panel's list. The "PR reviews" worktree context in Settings is gone, because nothing reads it.
