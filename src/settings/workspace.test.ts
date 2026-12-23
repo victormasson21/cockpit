@@ -95,6 +95,11 @@ describe("restoreWorkspace", () => {
     expect(Object.keys(r.worktreePanes)).toEqual(["wt-1"]);
   });
 
+  it("keeps a restored scratch terminal's pane set", () => {
+    const r = restoreWorkspace({ ...ws, panes: { "scratch-1": paneSet, "scratch-gone": paneSet } }, [], minter());
+    expect(r.worktreePanes).toEqual({ "scratch-1": paneSet });
+  });
+
   it("fills fields a pane set saved before they existed", () => {
     const legacy = { host: true, extras: [], seq: 0, open: {} } as unknown as typeof paneSet;
     const r = restoreWorkspace({ ...ws, panes: { "wt-1": legacy } }, [wt("wt-1")], minter());

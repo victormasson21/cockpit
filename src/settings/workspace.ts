@@ -43,7 +43,7 @@ function highestScratchN(scratch: ScratchTerminal[]): number {
 
 // The persisted block → session state. An id that no longer resolves becomes an empty column (the column
 // count is what the user left, and an empty slot already renders a picker); pane sets for vanished
-// worktrees are dropped.
+// worktrees and scratch terminals are dropped.
 export function restoreWorkspace(ws: WorkspaceState, worktrees: Worktree[], mintKey: () => string): WorkspaceSession {
   const scratchTerminals = ws.scratch ?? [];
   const scratchIds = new Set(scratchTerminals.map((s) => s.id));
@@ -54,7 +54,7 @@ export function restoreWorkspace(ws: WorkspaceState, worktrees: Worktree[], mint
   }));
   const worktreePanes = Object.fromEntries(
     Object.entries(ws.panes ?? {})
-      .filter(([id]) => worktreeIds.has(id))
+      .filter(([id]) => worktreeIds.has(id) || scratchIds.has(id))
       .map(([id, set]) => [id, { ...EMPTY_PANE_SET, ...set }]),
   );
   return {

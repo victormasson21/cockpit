@@ -81,7 +81,7 @@ export function swapSlots(slots: Slots, keyA: string, keyB: string): Slots {
   return next;
 }
 
-// A scratch terminal: a single-shell entity that can occupy a slot (no repo/branch); persists via the
+// A scratch terminal: a shell-only entity that can occupy a slot (no repo/branch); persists via the
 // workspace block, pruned to slot/pin-referenced ones at save time.
 export type ScratchTerminal = { id: string; title: string };
 

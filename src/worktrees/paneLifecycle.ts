@@ -3,12 +3,13 @@
 // teardown.ts and deduceFlow.ts already use. ptyPane itself stays store-free.
 import { useSettings } from "../settings/store";
 import { paneRoles, EMPTY_PANE_SET } from "./paneSet";
+import { mainRole } from "./ptyId";
 import { ptyPane, type PtyPane } from "./ptyPane";
 
-// Which of a worktree's panes exist right now (claude, plus host once Run is pressed, plus extras).
-// Absent = Claude only; callers used to spell that default out at each site.
-export function liveRoles(worktreeId: string): string[] {
-  return paneRoles(useSettings.getState().worktreePanes[worktreeId] ?? EMPTY_PANE_SET);
+// Which of an entity's panes exist right now (its main pane, plus host once Run is pressed, plus extras).
+// Absent = main pane only; callers used to spell that default out at each site.
+export function liveRoles(entityId: string): string[] {
+  return paneRoles(useSettings.getState().worktreePanes[entityId] ?? EMPTY_PANE_SET, mainRole(entityId));
 }
 
 export interface PaneDeps {

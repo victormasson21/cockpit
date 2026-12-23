@@ -118,6 +118,20 @@ describe("scratch terminals", () => {
     expect(st.slots).toEqual([]);
   });
 
+  it("expanding a scratch pane collapses its siblings, the first shell included", () => {
+    const id = useSettings.getState().addScratch();
+    useSettings.getState().addShellPane(id);
+    useSettings.getState().expandWorktreePane(id, "shell-1");
+    expect(useSettings.getState().worktreePanes[id].open).toEqual({ shell: false, "shell-1": true });
+  });
+
+  it("removeScratch drops the added terminals with the entity", () => {
+    const id = useSettings.getState().addScratch();
+    useSettings.getState().addShellPane(id);
+    useSettings.getState().removeScratch(id);
+    expect(useSettings.getState().worktreePanes).toEqual({});
+  });
+
   it("renameScratch overwrites the matching terminal's title only", () => {
     const a = useSettings.getState().addScratch();
     const b = useSettings.getState().addScratch();

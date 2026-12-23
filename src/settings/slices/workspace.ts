@@ -9,6 +9,7 @@ import {
 import { createWorktree, deduceWorktree } from "../../worktrees/api";
 import { startDeduceFlow, type DeduceFlowSession } from "../../worktrees/deduceFlow";
 import { addExtra, EMPTY_PANE_SET, expandPane, pausedPaneSet, removePane, renamePane, runHost, togglePane, type WorktreePaneSet } from "../../worktrees/paneSet";
+import { mainRole } from "../../worktrees/ptyId";
 import type { WorktreeSource } from "../../worktrees/worktreeContext";
 import type { SettingsSlice, View } from "../storeState";
 import { makeSetSession } from "./persist";
@@ -151,7 +152,7 @@ export const createWorkspaceSlice: SettingsSlice<WorkspaceSlice> = (set, get) =>
     // shared slots (placeEntity); Cockpit only fills a free shared slot (fillEntity — no eviction).
     placeNewEntity: (id, view) =>
       setSession((st) => withMint(st, (m) => (view === "cockpit" ? fillEntity(st.slots, id, m) : placeEntity(st.slots, id, m)))),
-    // Scratch terminals are single-shell entities that persist via the workspace block (pruned to the
+    // Scratch terminals are entities (one shell, plus extras in worktreePanes) that persist via the workspace block (pruned to the
     // ones still referenced by a slot at save time); a monotonic seq keeps ids/titles unique.
     // Creation only — placement into a slot is placeNewEntity's job (view-dependent).
     addScratch: () => {
@@ -161,7 +162,10 @@ export const createWorkspaceSlice: SettingsSlice<WorkspaceSlice> = (set, get) =>
       return id;
     },
     removeScratch: (id) =>
-      setSession((st) => ({ scratchTerminals: st.scratchTerminals.filter((s) => s.id !== id), slots: clearEntity(st.slots, id) })),
+      setSession((st) => {
+        const { [id]: _, ...worktreePanes } = st.worktreePanes;
+        return { scratchTerminals: st.scratchTerminals.filter((s) => s.id !== id), slots: clearEntity(st.slots, id), worktreePanes };
+      }),
     renameScratch: (id, title) =>
       setSession((st) => ({ scratchTerminals: st.scratchTerminals.map((s) => (s.id === id ? { ...s, title } : s)) })),
     clearWorktreeError: () => set({ worktreeError: null }),
@@ -200,7 +204,7 @@ export const createWorkspaceSlice: SettingsSlice<WorkspaceSlice> = (set, get) =>
         const { [id]: _, ...rest } = st.restoredWorktrees;
         return { restoredWorktrees: rest };
       }),
-    // Pane-set actions: thin wrappers over the pure paneSet helpers, keyed by worktree id.
+    // Pane-set actions: thin wrappers over the pure paneSet helpers, keyed by worktree or scratch id.
     runHostPane: (id) =>
       setSession((st) => ({ worktreePanes: { ...st.worktreePanes, [id]: runHost(st.worktreePanes[id] ?? EMPTY_PANE_SET) } })),
     addShellPane: (id) =>
@@ -210,7 +214,7 @@ export const createWorkspaceSlice: SettingsSlice<WorkspaceSlice> = (set, get) =>
     toggleWorktreePane: (id, role) =>
       setSession((st) => ({ worktreePanes: { ...st.worktreePanes, [id]: togglePane(st.worktreePanes[id] ?? EMPTY_PANE_SET, role) } })),
     expandWorktreePane: (id, role) =>
-      setSession((st) => ({ worktreePanes: { ...st.worktreePanes, [id]: expandPane(st.worktreePanes[id] ?? EMPTY_PANE_SET, role) } })),
+      setSession((st) => ({ worktreePanes: { ...st.worktreePanes, [id]: expandPane(st.worktreePanes[id] ?? EMPTY_PANE_SET, role, mainRole(id)) } })),
     renameWorktreePane: (id, role, title) =>
       setSession((st) => ({ worktreePanes: { ...st.worktreePanes, [id]: renamePane(st.worktreePanes[id] ?? EMPTY_PANE_SET, role, title) } })),
     pauseWorktreePanes: (id) => {

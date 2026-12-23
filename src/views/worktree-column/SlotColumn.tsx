@@ -87,11 +87,11 @@ export function SlotColumn({ value, onSelect, onClose, openPicker }: {
     close();
   };
 
-  // Scratch Delete: stop the single shell PTY, then drop the entity for good (removes it from the persisted scratch list; the store also clears the slot).
+  // Scratch Delete: stop every shell in the column, then drop the entity for good (removes it from the persisted scratch list; the store also clears the slot).
   const deleteScratch = async () => {
     if (entity?.kind !== "scratch") return;
     setMenuOpen(false);
-    await killPanes(entity.scratch.id, ["shell"]);
+    await killPanes(entity.scratch.id, liveRoles(entity.scratch.id));
     removeScratch(entity.scratch.id);
   };
 
