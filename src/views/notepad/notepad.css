@@ -23,26 +23,3 @@
 .hl-keyword { color: var(--accent); }
 .hl-punct { color: var(--tx-2); }
 .notepad__actions { padding: 0; }
-
-/* The edit wrapper only exists to catch the editor's blur; it must not add a box to the flex column. */
-.note__edit { display: contents; }
-/* Rendered note: the editor's panel and padding, so switching modes does not shift the layout. */
-.note__view {
-  flex: 1; min-height: 0; overflow-y: auto; cursor: text;
-  padding: var(--space-3); background: var(--term-panel); border: 1px solid transparent; border-radius: var(--r-sm);
-  font-size: var(--fs-md); line-height: 1.5; color: var(--tx); overflow-wrap: anywhere;
-}
-.note__placeholder { color: var(--tx-3); }
-.note__view > :first-child { margin-top: 0; }
-.note__view > :last-child { margin-bottom: 0; }
-.note__view :is(p, ul, ol, pre, blockquote, table) { margin: 0 0 var(--space-2); }
-.note__view :is(h1, h2, h3, h4) { margin: var(--space-3) 0 var(--space-1); line-height: 1.25; color: var(--tx-hi); }
-.note__view h1 { font-size: var(--fs-xl); }
-.note__view h2 { font-size: var(--fs-lg); }
-.note__view :is(h3, h4) { font-size: var(--fs-md); }
-.note__view :is(ul, ol) { padding-left: var(--space-4); }
-.note__view a { color: var(--accent); }
-.note__view code { font-family: var(--mono); font-size: 0.92em; }
-.note__view pre { padding: var(--space-2); background: var(--term); border-radius: var(--r-sm); overflow-x: auto; }
-.note__view blockquote { padding-left: var(--space-2); border-left: 2px solid var(--bdr); color: var(--tx-2); }
-.note__view hr { border: none; border-top: 1px solid var(--divider); }
