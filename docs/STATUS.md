@@ -620,8 +620,8 @@ both Important findings fixed (in-batch dedupe, history pagination).
     units, so their ratio is only exact at the window size it was tuned at. Attribution is a licence
     condition of both sources: it sits in `README.md`, in the generated file's header, and in Settings
     via an optional `attribution` field on `BackgroundVariant`.
-  Spec: `docs/superpowers/specs/2026-08-05-london-map-background-design.md`; plan:
-  `docs/superpowers/plans/2026-08-05-london-map-background.md`.
+  Spec: `london-underground/docs/2026-08-05-london-map-background-design.md`; plan:
+  `london-underground/docs/2026-08-05-london-map-background.md`.
 
 - **London map · live trains (2026-08-17).** A third variant: the same map with real Underground trains
   on it, as line-coloured dots gliding between stations from TfL's arrival predictions. Five new files
@@ -742,8 +742,8 @@ both Important findings fixed (in-batch dedupe, history pagination).
     inline `animation-*` lists: a transition fires on a value changing and opacity never changes again,
     whereas an appended `animation-name` would replay on every re-emit — a blink whenever a train changed
     segment, and the whole map twinkling after a resync.
-  Spec: `docs/superpowers/specs/2026-08-17-london-map-live-trains-design.md`; plan:
-  `docs/superpowers/plans/2026-08-17-london-map-live-trains.md`.
+  Spec: `london-underground/docs/2026-08-17-london-map-live-trains-design.md`; plan:
+  `london-underground/docs/2026-08-17-london-map-live-trains.md`.
 
 - **London map · train ids, smooth re-places, rota marker (2026-08-18).** Four changes to the live
   variant, no new files and no re-bake. **(1) Vehicle id beside each dot.** A train is now a `<g>`
