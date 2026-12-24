@@ -45,4 +45,7 @@ describe("BACKGROUNDS", () => {
   it("ships the aurora variant", () => {
     expect(BACKGROUNDS.some((b) => b.id === "aurora")).toBe(true);
   });
+  it("ships the snowfall variant", () => {
+    expect(BACKGROUNDS.some((b) => b.id === "snowfall")).toBe(true);
+  });
 });

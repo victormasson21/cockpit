@@ -3,6 +3,7 @@
 import type { ReactElement } from "react";
 import { NightSky } from "./nightSky";
 import { Aurora } from "./aurora";
+import { Snowfall } from "./snowfall";
 
 // The "off" id. Persisted like any other, so choosing off is a deliberate, durable choice rather
 // than an absent field that a future default could silently override.
@@ -20,6 +21,7 @@ export interface BackgroundVariant {
 export const BACKGROUNDS: BackgroundVariant[] = [
   { id: "night-sky", label: "Night sky", render: () => <NightSky /> },
   { id: "aurora", label: "Aurora", render: () => <Aurora /> },
+  { id: "snowfall", label: "Snowfall", render: () => <Snowfall /> },
 ];
 
 // What an install with no stored choice gets. Kept separate from "the first entry" so reordering the

@@ -1,0 +1,29 @@
+/* snowfall.css — the snowfall variant's artwork. Colours are literal here by design: a background IS
+   colour (see the variant contract in background.css). */
+
+.sf { position: absolute; inset: 0; }
+
+.sf__flake {
+  position: absolute;
+  top: 0;
+  border-radius: 50%;
+  background: #fff;
+  animation: sf-fall linear infinite, sf-sway ease-in-out infinite alternate;
+}
+
+/* Starts and ends just outside the window, so the loop's jump back to the top is never seen. */
+@keyframes sf-fall {
+  from { transform: translateY(-10px); }
+  to { transform: translateY(calc(100vh + 10px)); }
+}
+
+/* Sway animates `translate`, not `transform`, so it runs beside the fall instead of overriding it. */
+@keyframes sf-sway {
+  from { translate: calc(var(--sway) * -1) 0; }
+  to { translate: var(--sway) 0; }
+}
+
+/* Paused, not `none`: each flake's negative delay still places it, so the snow hangs scattered. */
+@media (prefers-reduced-motion: reduce) {
+  .sf__flake { animation-play-state: paused; }
+}

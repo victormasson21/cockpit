@@ -1065,3 +1065,7 @@ leaves free. A long to-do list scrolls inside its own tile, so the notes stay in
 ✅ **+ Scratch button (2026-12-23).** A scratch column has a `+ Scratch` button that adds another terminal below, up to
 three per column. The terminals are independent login shells that share only the slot. They reuse the worktree pane set
 (`worktreePanes`, keyed by the scratch id), so collapse, expand, rename and the restore after a restart all apply.
+
+✅ **Snowfall background (2026-12-24).** A third choice in Settings › Appearance: 140 plain white dots that fall and sway.
+Small flakes are also fainter and slower, which reads as distance. The flakes are built once and loop in CSS, so nothing is
+created or removed while it runs. White on beige, so it is barely visible in Day mode.
