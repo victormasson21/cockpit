@@ -1,4 +1,4 @@
-// snowfall.tsx — the "snowfall" background variant: plain white dots falling and swaying, with no glow.
+// snowfall.tsx — the "snowfall" background variant: soft white dots falling and swaying.
 // Pure CSS loops: flakes are built once and reused for ever, so there are no births, timers or clean-up.
 import { useState, type CSSProperties } from "react";
 import { pick, type Rng } from "./nightSky";
@@ -8,7 +8,7 @@ import "./snowfall.css";
 // flakes are also the faint, slow ones. That is what reads as distance.
 export const SNOWFALL = {
   count: 140,
-  size: [2, 6], // px
+  size: [4, 12], // px, soft edge included: the solid-looking part is about half of it
   opacity: [0.3, 0.85],
   fall: [42, 15], // seconds to cross the window
   sway: [8, 36], // px either side of the flake's own line, independent of depth

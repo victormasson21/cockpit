@@ -6,15 +6,20 @@
 .sf__flake {
   position: absolute;
   top: 0;
-  border-radius: 50%;
-  background: #fff;
+  /* A gradient that reaches zero alpha at the edge, not filter: blur(): it rasterises once per flake. */
+  background: radial-gradient(circle closest-side,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 255, 0.9) 35%,
+    rgba(255, 255, 255, 0.35) 58%,
+    rgba(255, 255, 255, 0.1) 78%,
+    rgba(255, 255, 255, 0) 100%);
   animation: sf-fall linear infinite, sf-sway ease-in-out infinite alternate;
 }
 
 /* Starts and ends just outside the window, so the loop's jump back to the top is never seen. */
 @keyframes sf-fall {
-  from { transform: translateY(-10px); }
-  to { transform: translateY(calc(100vh + 10px)); }
+  from { transform: translateY(-100%); }
+  to { transform: translateY(100vh); }
 }
 
 /* Sway animates `translate`, not `transform`, so it runs beside the fall instead of overriding it. */
